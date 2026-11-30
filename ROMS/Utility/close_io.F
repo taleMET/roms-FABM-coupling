@@ -188,10 +188,16 @@
 !  If appropriate, close point Source/Sink files.
 !
       DO i=1,nSSFfiles(ng)
-        IF ((SSF(i,ng)%Nfiles.gt.0).and.(SSF(i,ng)%ncid.ne.-1)) THEN
+        IF ((SSF(i,ng)%Nfiles.gt.0).and.(                               &
+# if defined PIO_LIB && defined DISTRIBUTE
+     &      ((SSF(i,ng)%IOtype.eq.io_pio).and.                          &
+     &       (SSF(i,ng)%pioFile%fh.ne.-1)).or.                          &
+# endif
+     &      ((SSF(i,ng)%IOtype.eq.io_nf90).and.                         &
+     &       (SSF(i,ng)%ncid.ne.-1)))) THEN
           Fcount=SSF(i,ng)%Fcount
           CALL close_file (ng, model, SSF(i,ng),                        &
-     &                       SSF(i,ng)%files(Fcount), .FALSE.)
+     &                     SSF(i,ng)%files(Fcount), .FALSE.)
           IF (FoundError(exit_flag, NoError, __LINE__, MyFile)) RETURN
           SSFids=-1
           SSFncid=-1
@@ -207,10 +213,16 @@
 !  If appropriate, close internal point Source/Sink files.
 !
       DO i=1,nISSFfiles(ng)
-        IF ((ISSF(i,ng)%Nfiles.gt.0).and.(ISSF(i,ng)%ncid.ne.-1)) THEN
+        IF ((ISSF(i,ng)%Nfiles.gt.0).and.(                              &
+# if defined PIO_LIB && defined DISTRIBUTE
+     &      ((ISSF(i,ng)%IOtype.eq.io_pio).and.                         &
+     &       (ISSF(i,ng)%pioFile%fh.ne.-1)).or.                         &
+# endif
+     &      ((ISSF(i,ng)%IOtype.eq.io_nf90).and.                        &
+     &       (ISSF(i,ng)%ncid.ne.-1)))) THEN
           Fcount=ISSF(i,ng)%Fcount
           CALL close_file (ng, model, ISSF(i,ng),                       &
-     &                       ISSF(i,ng)%files(Fcount), .FALSE.)
+     &                     ISSF(i,ng)%files(Fcount), .FALSE.)
           IF (FoundError(exit_flag, NoError, __LINE__, MyFile)) RETURN
           ISSFids=-1
           ISSFncid=-1
@@ -424,7 +436,7 @@
 #endif
         CALL close_file (ng, iNLM, NUD(ng), NUD(ng)%name, .FALSE.)
         CALL close_file (ng, iNLM, OBS(ng), OBS(ng)%name, .FALSE.)
-        CALL close_file (ng, iNLM, SSF(ng), SSF(ng)%name, .FALSE.)
+!        CALL close_file (ng, iNLM, SSF(ng), SSF(ng)%name, .FALSE.) !!!Commented out PWA 30/11/2026, since treated above as multifile
         CALL close_file (ng, iNLM, TIDE(ng), TIDE(ng)%name, .FALSE.)
 !
 !  Report number of time records written.
